@@ -30,14 +30,24 @@ function normalizeArticles(articles) {
   }))
 }
 
+function prepareLawForResponse(law) {
+  const articles = Array.isArray(law.articles) ? law.articles : []
+  return {
+    ...law,
+    historyOptions: Array.isArray(law.historyOptions) ? law.historyOptions : [],
+    articles,
+    tocArticles: buildTocArticles(articles),
+  }
+}
+
 router.get('/', (req, res) => {
-  res.json(readDb().laws)
+  res.json(readDb().laws.map(prepareLawForResponse))
 })
 
 router.get('/:id', (req, res) => {
   const law = readDb().laws.find((item) => item.id === req.params.id)
   if (!law) return res.status(404).json({ error: 'Law not found' })
-  res.json(law)
+  res.json(prepareLawForResponse(law))
 })
 
 router.post('/', (req, res) => {
